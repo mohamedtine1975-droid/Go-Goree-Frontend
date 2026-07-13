@@ -2,9 +2,24 @@ import { useState } from "react";
 import { PageHeader, Btn, Card, Table } from "@/app/components/ui/Shared";
 import { C, Badge, StatusBadge } from "@/app/components/layout/common";
 import { ChevronLeft, FileSearch, Eye, CheckCircle, XCircle, Calendar, MapPin } from "lucide-react";
-import { demandesResidents } from "@/app/data/mock/dashboard.mock";
+import { useDemandesResidents } from "@/app/hooks/useResidents";
 
 function ResidentsListePage() {
+  const { data: demandesResidents = [], isLoading, isError } = useDemandesResidents();
+  const feedback = (
+    <div className="space-y-2 mb-4">
+      {isError && (
+        <div className="rounded-lg border border-amber-200 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/30 px-4 py-2.5 text-sm text-amber-700 dark:text-amber-400">
+          Données indisponibles — affichage des dernières données connues.
+        </div>
+      )}
+      {isLoading && (
+        <div className="h-1 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-700">
+          <div className="h-full w-1/3 animate-pulse rounded-full bg-slate-400" />
+        </div>
+      )}
+    </div>
+  );
   const [examineId, setExamineId] = useState<string | null>(null);
   const [refuseMode, setRefuseMode] = useState(false);
   const [refuseReason, setRefuseReason] = useState("");
@@ -13,6 +28,7 @@ function ResidentsListePage() {
     const dem = demandesResidents.find(d => d.id === examineId)!;
     return (
       <div className="p-6">
+        {feedback}
         <div className="flex items-center gap-3 mb-6">
           <button onClick={() => { setExamineId(null); setRefuseMode(false); setRefuseReason(""); }}
             className="flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-800 transition-colors font-medium">
@@ -114,9 +130,10 @@ function ResidentsListePage() {
     );
   }
 
-  return (
-    <div className="p-6">
-      <PageHeader title="Demandes résidents — En attente" subtitle={`${demandesResidents.length} demandes à traiter`} />
+    return (
+      <div className="p-6">
+        {feedback}
+        <PageHeader title="Demandes résidents — En attente" subtitle={`${demandesResidents.length} demandes à traiter`} />
       <div className="space-y-3">
         {demandesResidents.map(d => (
           <Card key={d.id} className="hover:shadow-md transition-shadow">
@@ -147,12 +164,29 @@ function ResidentsListePage() {
 }
 
 export default function ResidentsPage({ sub }: { sub: string }) {
+  const { data: demandesResidents = [], isLoading: oLoading, isError: oError } = useDemandesResidents();
+  const feedback = (
+    <div className="space-y-2 mb-4">
+      {oError && (
+        <div className="rounded-lg border border-amber-200 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/30 px-4 py-2.5 text-sm text-amber-700 dark:text-amber-400">
+          Données indisponibles — affichage des dernières données connues.
+        </div>
+      )}
+      {oLoading && (
+        <div className="h-1 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-700">
+          <div className="h-full w-1/3 animate-pulse rounded-full bg-slate-400" />
+        </div>
+      )}
+    </div>
+  );
+
   if (sub === "liste") return <ResidentsListePage />;
 
   if (sub === "refusees") {
     return (
-      <div className="p-6">
-        <PageHeader title="Demandes refusées" subtitle="Historique des demandes non validées" />
+    <div className="p-6">
+      {feedback}
+      <PageHeader title="Demandes refusées" subtitle="Historique des demandes non validées" />
         <Card>
           <Table
             cols={["ID", "Nom", "Date", "Motif de refus", "Décision par"]}
@@ -169,6 +203,7 @@ export default function ResidentsPage({ sub }: { sub: string }) {
 
   return (
     <div className="p-6">
+      {feedback}
       <PageHeader title="Historique des demandes" subtitle="Toutes les demandes depuis l'ouverture"
         actions={<Btn label="Exporter" icon={Download} variant="secondary" />} />
       <div className="grid grid-cols-4 gap-3 mb-6">
