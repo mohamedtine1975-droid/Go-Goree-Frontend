@@ -1,6 +1,9 @@
 import axios from "axios";
 
-const TOKEN_KEY = "gg_token";
+let tokenGetter: () => string | null = () => localStorage.getItem("gg_token");
+export function setTokenGetter(fn: () => string | null) {
+  tokenGetter = fn;
+}
 
 export const laravelClient = axios.create({
   baseURL: import.meta.env.VITE_API_LARAVEL_URL ?? "http://localhost:8000/api",
@@ -8,7 +11,7 @@ export const laravelClient = axios.create({
 });
 
 laravelClient.interceptors.request.use((config) => {
-  const token = localStorage.getItem(TOKEN_KEY);
+  const token = tokenGetter();
   if (token) {
     config.headers = config.headers ?? {};
     (config.headers as Record<string, string>).Authorization = `Bearer ${token}`;
@@ -25,10 +28,11 @@ laravelClient.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error?.response?.status === 401) {
-      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem("gg_token");
       if (unauthorizedHandler) unauthorizedHandler();
       else window.location.assign("/login");
     }
     return Promise.reject(error);
   }
 );
+

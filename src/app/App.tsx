@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
 import { AuthContext } from "./auth";
+import { useAuthStore } from "./store/authStore";
 import AppRoutes from "./routes/AppRoutes";
 
 export default function App() {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const { isLoggedIn, login, logout } = useAuthStore();
   const [darkMode, setDarkMode] = useState(false);
 
   useEffect(() => {
@@ -14,8 +15,8 @@ export default function App() {
     <AuthContext.Provider
       value={{
         isLoggedIn,
-        login: () => setIsLoggedIn(true),
-        logout: () => setIsLoggedIn(false),
+        login: () => login("", ""),
+        logout: () => logout(),
       }}
     >
       <AppRoutes darkMode={darkMode} onDark={setDarkMode} />

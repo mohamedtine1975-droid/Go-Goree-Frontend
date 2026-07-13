@@ -3,10 +3,10 @@ import { useNavigate, useLocation } from "react-router";
 import { ImageWithFallback } from "@/app/components/figma/ImageWithFallback";
 import logoImg from "@/imports/WhatsApp_Image_2026-07-12_at_00.36.06.jpeg";
 import { C } from "@/app/components/layout/common";
-import { useAuth } from "@/app/auth";
+import { useAuthStore } from "@/app/store/authStore";
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login } = useAuthStore();
   const navigate = useNavigate();
   const location = useLocation();
   const [email, setEmail] = useState("");
@@ -14,17 +14,20 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     if (!email || !password) return setError("Veuillez remplir tous les champs.");
     setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      login();
+    try {
+      await login(email, password);
       const dest = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname ?? "/";
       navigate(dest, { replace: true });
-    }, 500);
+    } catch (err) {
+      setError("Échec de la connexion. Vérifiez vos identifiants.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

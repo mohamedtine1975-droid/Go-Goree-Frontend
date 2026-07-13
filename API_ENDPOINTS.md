@@ -51,6 +51,7 @@ devinées à partir des besoins du front ; toutes les URL sont relatives à la
 | Notifications | GET | `/notifications/push` | notificationsService.listPush | à confirmer avec l'équipe backend |
 | Notifications | GET | `/notifications/in-app` | notificationsService.listInApp | à confirmer avec l'équipe backend |
 | Notifications | GET | `/notifications/historique` | notificationsService.getHistoriqueNotifications | à confirmer avec l'équipe backend |
+| Auth | POST | `/auth/login` | useAuthStore.login (laravelClient) | à confirmer avec l'équipe backend |
 
 ## Notes
 - Les services `controleurs` utilisent `goClient` (temps réel / Go) ; tous les
