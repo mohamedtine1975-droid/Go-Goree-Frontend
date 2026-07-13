@@ -2,9 +2,24 @@ import { useState } from "react";
 import { Btn, Card, PageHeader, Table } from "@/app/components/ui/Shared";
 import { C, Badge, StatusBadge, cn } from "@/app/components/layout/common";
 import { Plus, Edit, Trash2, CheckCircle, X, Anchor, Wrench } from "lucide-react";
-import { chaloupesData } from "@/app/data/mock/dashboard.mock";
+import { useControleurs } from "@/app/hooks/useControleurs";
 
 export default function CtrlPage({ sub }: { sub: string }) {
+  const { data: controleurs = [], isLoading, isError } = useControleurs();
+  const feedback = (
+    <div className="space-y-2 mb-4">
+      {isError && (
+        <div className="rounded-lg border border-amber-200 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/30 px-4 py-2.5 text-sm text-amber-700 dark:text-amber-400">
+          Données indisponibles — affichage des dernières données connues.
+        </div>
+      )}
+      {isLoading && (
+        <div className="h-1 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-700">
+          <div className="h-full w-1/3 animate-pulse rounded-full bg-slate-400" />
+        </div>
+      )}
+    </div>
+  );
   const [showAdd, setShowAdd] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
 
@@ -18,8 +33,9 @@ export default function CtrlPage({ sub }: { sub: string }) {
     };
 
     return (
-      <div className="p-6">
-        <PageHeader title="Planning contrôleurs" subtitle="Horaires de la semaine en cours"
+    <div className="p-6">
+      {feedback}
+      <PageHeader title="Planning contrôleurs" subtitle="Horaires de la semaine en cours"
           actions={<Btn label="Modifier planning" icon={Edit} variant="primary" />} />
         <Card>
           <table className="w-full text-sm">
@@ -30,7 +46,7 @@ export default function CtrlPage({ sub }: { sub: string }) {
               </tr>
             </thead>
             <tbody>
-              {chaloupesData.filter(c => c.statut === "Actif").map(c => (
+              {controleurs.filter(c => c.statut === "Actif").map(c => (
                 <tr key={c.id} className="border-b border-slate-50 dark:border-slate-700">
                   <td className="py-3 px-4">
                     <div className="flex items-center gap-2">
@@ -70,7 +86,8 @@ export default function CtrlPage({ sub }: { sub: string }) {
 
   return (
     <div className="p-6">
-      <PageHeader title="Contrôleurs" subtitle={`${chaloupesData.length} contrôleurs enregistrés`}
+      {feedback}
+      <PageHeader title="Contrôleurs" subtitle={`${controleurs.length} contrôleurs enregistrés`}
         actions={<Btn label="Ajouter contrôleur" icon={Plus} variant="primary" onClick={() => setShowAdd(true)} />} />
 
       {(showAdd || editId) && (
@@ -87,7 +104,7 @@ export default function CtrlPage({ sub }: { sub: string }) {
             ].map(f => (
               <div key={f.label}>
                 <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">{f.label}</label>
-                <input placeholder={f.placeholder} defaultValue={editId ? chaloupesData.find(c => c.id === editId)?.[f.label.toLowerCase().split(" ")[0] as keyof typeof chaloupesData[0]] as string : ""}
+                <input placeholder={f.placeholder} defaultValue={editId ? controleurs.find(c => c.id === editId)?.[f.label.toLowerCase().split(" ")[0] as keyof typeof controleurs[0]] as string : ""}
                   className="w-full px-3 py-2 text-sm border border-slate-200 dark:border-slate-600 rounded-lg focus:outline-none bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200" />
               </div>
             ))}
@@ -100,7 +117,7 @@ export default function CtrlPage({ sub }: { sub: string }) {
             <div>
               <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Chaloupe affectée</label>
               <select className="w-full px-3 py-2 text-sm border border-slate-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none">
-                {chaloupesData.filter(c => c.statut === "Actif").map(c => <option key={c.id}>{c.nom}</option>)}
+                {controleurs.filter(c => c.statut === "Actif").map(c => <option key={c.id}>{c.nom}</option>)}
               </select>
             </div>
           </div>
@@ -114,7 +131,7 @@ export default function CtrlPage({ sub }: { sub: string }) {
       <Card>
         <Table
           cols={["ID", "Nom", "Téléphone", "Email", "Shift", "Chaloupe affectée", "Statut", ""]}
-          rows={chaloupesData.map(c => [
+          rows={controleurs.map(c => [
             <span className="font-mono text-xs text-slate-400">{c.id}</span>,
             <div className="flex items-center gap-2">
               <div className="size-7 rounded-full flex items-center justify-center text-xs font-bold text-white" style={{ background: C.sidebarActive }}>{c.nom[0]}</div>
