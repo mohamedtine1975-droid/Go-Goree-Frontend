@@ -2,25 +2,41 @@ import { useState } from "react";
 import { PageHeader, Btn, Card, Table } from "@/app/components/ui/Shared";
 import { C, Badge, StatusBadge, cn } from "@/app/components/layout/common";
 import { Anchor, Wrench, Edit, CheckCircle, Plus, X, Trash2 } from "lucide-react";
-import { chaloupesData } from "@/app/data/mock/dashboard.mock";
+import { useChaloupes } from "@/app/hooks/useChaloupes";
 
 export default function ChaloupesPage({ sub }: { sub: string }) {
+  const { data: chaloupes = [], isLoading, isError } = useChaloupes();
+  const feedback = (
+    <div className="space-y-2 mb-4">
+      {isError && (
+        <div className="rounded-lg border border-amber-200 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/30 px-4 py-2.5 text-sm text-amber-700 dark:text-amber-400">
+          Données indisponibles — affichage des dernières données connues.
+        </div>
+      )}
+      {isLoading && (
+        <div className="h-1 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-700">
+          <div className="h-full w-1/3 animate-pulse rounded-full bg-slate-400" />
+        </div>
+      )}
+    </div>
+  );
   const [showAdd, setShowAdd] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
   const [statuts, setStatuts] = useState<Record<string, string>>(
-    Object.fromEntries(chaloupesData.map(c => [c.id, c.statut]))
+    Object.fromEntries(chaloupes.map(c => [c.id, c.statut]))
   );
 
   if (sub === "maintenance") {
     return (
-      <div className="p-6">
-        <PageHeader title="Maintenance de la flotte" subtitle="Gestion des statuts et suivi de maintenance"
+    <div className="p-6">
+      {feedback}
+      <PageHeader title="Maintenance de la flotte" subtitle="Gestion des statuts et suivi de maintenance"
           actions={<Btn label="Planifier intervention" icon={Plus} variant="primary" />} />
         <div className="grid grid-cols-3 gap-4 mb-6">
           {[
-            ["Chaloupes actives", chaloupesData.filter(c => statuts[c.id] === "Actif").length, C.green],
-            ["En maintenance", chaloupesData.filter(c => statuts[c.id] === "Maintenance").length, C.amber],
-            ["Inactives", chaloupesData.filter(c => statuts[c.id] === "Inactif").length, C.red],
+            ["Chaloupes actives", chaloupes.filter(c => statuts[c.id] === "Actif").length, C.green],
+            ["En maintenance", chaloupes.filter(c => statuts[c.id] === "Maintenance").length, C.amber],
+            ["Inactives", chaloupes.filter(c => statuts[c.id] === "Inactif").length, C.red],
           ].map(([l, v, c]) => (
             <Card key={l as string} className="text-center py-4">
               <div className="text-3xl font-bold font-mono mb-1" style={{ color: c as string }}>{v as number}</div>
@@ -31,7 +47,7 @@ export default function ChaloupesPage({ sub }: { sub: string }) {
         <Card>
           <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-4">Modifier les statuts</h3>
           <div className="space-y-4">
-            {chaloupesData.map(c => (
+            {chaloupes.map(c => (
               <div key={c.id} className="flex items-center gap-4 p-4 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-100 dark:border-slate-700">
                 <div className="size-10 rounded-xl flex items-center justify-center" style={{ background: C.ocean + "15" }}>
                   <Anchor size={18} style={{ color: C.ocean }} />
@@ -78,14 +94,15 @@ export default function ChaloupesPage({ sub }: { sub: string }) {
 
   if (sub === "planning") {
     const slots = ["07:00", "09:00", "11:00", "13:00", "15:00", "17:00"];
-    const activeChaloupes = chaloupesData.filter(c => statuts[c.id] === "Actif");
+    const activeChaloupes = chaloupes.filter(c => statuts[c.id] === "Actif");
     const plan: Record<string, Record<string, string>> = {
       "Boubacar Joseph Ndiaye": { "07:00": "✓", "11:00": "✓", "15:00": "✓" },
       "Coumba Castel": { "09:00": "✓", "13:00": "✓", "17:00": "✓" },
     };
     return (
-      <div className="p-6">
-        <PageHeader title="Planning de déploiement" subtitle="Affectation des chaloupes aux créneaux"
+    <div className="p-6">
+      {feedback}
+      <PageHeader title="Planning de déploiement" subtitle="Affectation des chaloupes aux créneaux"
           actions={<Btn label="Modifier planning" icon={Edit} variant="primary" />} />
         <Card>
           <table className="w-full text-sm">
@@ -118,7 +135,7 @@ export default function ChaloupesPage({ sub }: { sub: string }) {
                   })}
                 </tr>
               ))}
-              {chaloupesData.filter(c => statuts[c.id] === "Maintenance").map(c => (
+              {chaloupes.filter(c => statuts[c.id] === "Maintenance").map(c => (
                 <tr key={c.id} className="border-b border-slate-50 opacity-40">
                   <td className="py-3 px-4 text-slate-400">
                     <div className="flex items-center gap-2">
@@ -139,7 +156,8 @@ export default function ChaloupesPage({ sub }: { sub: string }) {
 
   return (
     <div className="p-6">
-      <PageHeader title="Flotte de chaloupes" subtitle={`${chaloupesData.length} embarcations enregistrées`}
+      {feedback}
+      <PageHeader title="Flotte de chaloupes" subtitle={`${chaloupes.length} embarcations enregistrées`}
         actions={<Btn label="Ajouter chaloupe" icon={Plus} variant="primary" onClick={() => setShowAdd(true)} />} />
 
       {(showAdd || editId) && (
@@ -172,9 +190,9 @@ export default function ChaloupesPage({ sub }: { sub: string }) {
 
       <div className="grid grid-cols-3 gap-4 mb-6">
         {[
-          ["Actives", chaloupesData.filter(c => c.statut === "Actif").length, C.green],
-          ["En maintenance", chaloupesData.filter(c => c.statut === "Maintenance").length, C.amber],
-          ["Capacité totale", chaloupesData.filter(c => c.statut === "Actif").reduce((a, c) => a + c.capacite, 0) + " places", C.ocean],
+          ["Actives", chaloupes.filter(c => c.statut === "Actif").length, C.green],
+          ["En maintenance", chaloupes.filter(c => c.statut === "Maintenance").length, C.amber],
+          ["Capacité totale", chaloupes.filter(c => c.statut === "Actif").reduce((a, c) => a + c.capacite, 0) + " places", C.ocean],
         ].map(([l, v, c]) => (
           <Card key={l as string} className="text-center py-4">
             <div className="text-2xl font-bold font-mono mb-1" style={{ color: c as string }}>{v as string | number}</div>
@@ -186,7 +204,7 @@ export default function ChaloupesPage({ sub }: { sub: string }) {
       <Card>
         <Table
           cols={["ID", "Nom", "Capacité", "Année", "Moteur", "Statut", "Proch. maintenance", "Occupation moy.", ""]}
-          rows={chaloupesData.map(c => [
+          rows={chaloupes.map(c => [
             <span className="font-mono text-xs text-slate-400">{c.id}</span>,
             <div className="flex items-center gap-2">
               <div className="size-8 rounded-lg flex items-center justify-center" style={{ background: C.ocean + "15" }}>
