@@ -1,15 +1,34 @@
 import { Btn, Card, PageHeader, SearchBar, Table } from "@/app/components/ui/Shared";
 import { C, Badge, StatusBadge, cn } from "@/app/components/layout/common";
 import { Ticket, FileText, BarChart2, Database, Printer, Eye, Download } from "lucide-react";
-import { voyages, billets } from "@/app/data/mock/dashboard.mock";
+import { useVoyages } from "@/app/hooks/useVoyages";
+import { useBillets } from "@/app/hooks/useBillets";
 
 export default function BilletsPage({ sub }: { sub: string }) {
-  // billets importés depuis @/app/data/mock/dashboard.mock
+  const { data: voyages = [], isLoading: vLoading, isError: vError } = useVoyages();
+  const { data: billets = [], isLoading: bLoading, isError: bError } = useBillets();
+  const isLoading = vLoading || bLoading;
+  const isError = vError || bError;
+  const feedback = (
+    <div className="space-y-2 mb-4">
+      {isError && (
+        <div className="rounded-lg border border-amber-200 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/30 px-4 py-2.5 text-sm text-amber-700 dark:text-amber-400">
+          Données indisponibles — affichage des dernières données connues.
+        </div>
+      )}
+      {isLoading && (
+        <div className="h-1 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-700">
+          <div className="h-full w-1/3 animate-pulse rounded-full bg-slate-400" />
+        </div>
+      )}
+    </div>
+  );
 
   if (sub === "export") {
     return (
-      <div className="p-6">
-        <PageHeader title="Export & Impression" subtitle="Exportez les billets dans le format souhaité" />
+    <div className="p-6">
+      {feedback}
+      <PageHeader title="Export & Impression" subtitle="Exportez les billets dans le format souhaité" />
         <div className="grid grid-cols-2 gap-6">
           <Card>
             <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-4">Filtres</h3>
@@ -58,6 +77,7 @@ export default function BilletsPage({ sub }: { sub: string }) {
 
   return (
     <div className="p-6">
+      {feedback}
       <PageHeader title="Liste des billets" subtitle="Tous les billets émis — valables aller-retour"
         actions={<><Btn label="Imprimer" icon={Printer} variant="secondary" /><Btn label="Exporter" icon={Download} variant="secondary" /></>} />
       <div className="flex items-center gap-3 mb-4 px-4 py-2.5 rounded-xl border text-sm" style={{ background: "#EFF6FF", borderColor: "#BFDBFE", color: "#1D4ED8" }}>
