@@ -1,6 +1,6 @@
 import { PageHeader, Btn, Card, ChartCard, Table } from "@/app/components/ui/Shared";
 import { C, Badge, StatusBadge } from "@/app/components/layout/common";
-import { Download, Filter, Ticket, ArrowUpRight, ArrowDownRight } from "lucide-react";
+import { Download, Filter, Ticket, ArrowUpRight, ArrowDownRight, Eye } from "lucide-react";
 import { paiementData, monthlyData, transactions } from "@/app/data/mock/dashboard.mock";
 import { ResponsiveContainer, BarChart, CartesianGrid, XAxis, YAxis, Tooltip, Bar } from "recharts";
 

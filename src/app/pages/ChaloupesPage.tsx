@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { PageHeader, Btn, Card, Table } from "@/app/components/ui/Shared";
 import { C, Badge, StatusBadge, cn } from "@/app/components/layout/common";
-import { Anchor, Wrench, Edit, CheckCircle, Plus, X } from "lucide-react";
+import { Anchor, Wrench, Edit, CheckCircle, Plus, X, Trash2 } from "lucide-react";
 import { chaloupesData } from "@/app/data/mock/dashboard.mock";
 
 export default function ChaloupesPage({ sub }: { sub: string }) {
