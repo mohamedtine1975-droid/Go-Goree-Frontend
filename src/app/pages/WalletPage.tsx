@@ -1,11 +1,29 @@
 import { PageHeader, Btn, Card, Table } from "@/app/components/ui/Shared";
 import { C, Badge, StatusBadge, cn } from "@/app/components/layout/common";
 import { Download, Filter, Eye, ArrowUpRight, ArrowDownRight, Database } from "lucide-react";
-import { paiementData, monthlyData, transactions, passagers, mouvements } from "@/app/data/mock/dashboard.mock";
+import { useMouvements } from "@/app/hooks/useWallet";
+import { usePassagers } from "@/app/hooks/usePassagers";
 import { ResponsiveContainer, BarChart, CartesianGrid, XAxis, YAxis, Tooltip, Bar } from "recharts";
 
 export default function WalletPage({ sub }: { sub: string }) {
-  // mouvements importés depuis @/app/data/mock/dashboard.mock
+  const { data: mouvements = [], isLoading: mvtLoading, isError: mvtError } = useMouvements();
+  const { data: passagers = [], isLoading: pLoading, isError: pError } = usePassagers();
+  const isLoading = mvtLoading || pLoading;
+  const isError = mvtError || pError;
+  const feedback = (
+    <div className="space-y-2 mb-4">
+      {isError && (
+        <div className="rounded-lg border border-amber-200 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/30 px-4 py-2.5 text-sm text-amber-700 dark:text-amber-400">
+          Données indisponibles — affichage des dernières données connues.
+        </div>
+      )}
+      {isLoading && (
+        <div className="h-1 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-700">
+          <div className="h-full w-1/3 animate-pulse rounded-full bg-slate-400" />
+        </div>
+      )}
+    </div>
+  );
 
   if (sub !== "solde") {
     const filtered = sub === "rechargements"
@@ -64,6 +82,7 @@ export default function WalletPage({ sub }: { sub: string }) {
 
     return (
       <div className="p-6">
+        {feedback}
         <PageHeader title={labels[sub] ?? sub} subtitle="Historique des opérations wallet"
           actions={<Btn label="Exporter" icon={Download} variant="secondary" />} />
         <Card>
@@ -86,6 +105,7 @@ export default function WalletPage({ sub }: { sub: string }) {
 
   return (
     <div className="p-6">
+      {feedback}
       <PageHeader title="Wallet — Solde global" subtitle="Vue d'ensemble du portefeuille électronique" />
       <div className="grid grid-cols-3 gap-4 mb-6">
         <Card className="col-span-1 py-6 text-white" style={{ background: "linear-gradient(135deg, #1A56DB, #0BA5C0)" }}>
