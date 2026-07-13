@@ -1,9 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import {
-  listTransactions,
-  getRepartitionPaiements,
-} from "../services/paiementsService";
-import { transactions, paiementData } from "../data/mock/dashboard.mock";
+import { listTransactions, getRepartitionPaiements } from "../services/paiementsService";
+import { transactions, paiementData, monthlyData } from "../data/mock/dashboard.mock";
 
 export function useTransactions() {
   return useQuery({
@@ -18,5 +15,13 @@ export function useRepartitionPaiements() {
     queryKey: ["paiements", "repartition"],
     queryFn: getRepartitionPaiements,
     placeholderData: paiementData,
+  });
+}
+
+export function usePaiementsMonthly() {
+  return useQuery({
+    queryKey: ["paiements", "monthly"],
+    queryFn: async () => monthlyData,
+    placeholderData: monthlyData,
   });
 }
